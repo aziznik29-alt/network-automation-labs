@@ -1,0 +1,47 @@
+---
+# =============================================================================
+# Cisco IOS Router Facts Collection Playbook
+# =============================================================================
+# Purpose : Gather and display basic facts from Cisco IOS routers
+# Module  : cisco.ios.ios_facts
+# Author  : Network Automation
+# =============================================================================
+
+- name: Gather and Display Cisco IOS Router Facts
+  hosts: routers # Target the 'routers' group defined in inventory
+  connection: network_cli # Use network_cli for IOS device SSH communication
+  become: false # No privilege escalation needed for read-only facts
+  gather_facts: false # Disable default fact gathering (we do it manually)
+
+  # ---------------------------------------------------------------------------
+  # Variables: Define network OS so network_cli knows which CLI to expect
+  # ---------------------------------------------------------------------------
+  vars:
+    ansible_network_os: ios # Tells Ansible this is a Cisco IOS device
+
+  # ---------------------------------------------------------------------------
+  # Tasks: Execute steps sequentially on each host in the 'routers' group
+  # ---------------------------------------------------------------------------
+  tasks:
+    # Task 1: Collect device facts using the Cisco IOS facts module
+    - name: Collect all device facts
+      cisco.ios.ios_facts:
+        gather_subset:
+          - all # Gather all available fact subsets (hardware,
+            # config, interfaces, default, etc.)
+
+    # Task 2: Print the hostname reported by the device
+    - name: Display device hostname
+      ansible.builtin.debug:
+        msg: "Hostname   : {{ ansible_net_hostname }}"
+        # ansible_net_hostname is populated by ios_facts from the device prompt
+
+    # Task 3: Print the IOS software version running on the device
+    - name: Display IOS software version
+      ansible.builtin.debug:
+        msg: "IOS Version: {{ ansible_net_version }}"
+        # ansible_net_version is populated by ios_facts from 'show version'
+
+    - name: Display net model
+      ansible.builtin.debug:
+        msg: "IOS Version: {{ ansible_net_model }}"
